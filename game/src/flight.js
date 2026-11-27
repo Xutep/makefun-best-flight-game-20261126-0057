@@ -161,7 +161,11 @@ export function createFlight(terrain) {
         onField &&
         Math.abs(state.x) < WORLD.runway.halfWidth + 3 &&
         state.z > WORLD.runway.z0 - 20 && state.z < WORLD.runway.z1 + 60;
-      const gentle = Math.abs(climb) < 7 && state.speed < 75 && Math.abs(state.heading) < 0.35;
+      // Heading is accumulated without wrapping (two right turns add up to
+      // ~2*PI), so a gentle touchdown must be judged on the WRAPPED
+      // heading — the nose's actual direction — not the raw total.
+      const headingWrapped = Math.atan2(Math.sin(state.heading), Math.cos(state.heading));
+      const gentle = Math.abs(climb) < 7 && state.speed < 75 && Math.abs(headingWrapped) < 0.35;
       if (onField && gentle) {
         // Touchdown: roll out on the runway (or the grass beside it).
         const wasAirborne = state.airborne;
